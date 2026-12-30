@@ -245,7 +245,10 @@ main {
 .view.on {
   display: block;
 }
-nav {
+nav.top {
+  display: none;
+}
+nav.bottom {
   flex: none;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -287,31 +290,6 @@ body.gated #hSet {
   }
   claude-header {
     min-height: 68px;
-  }
-  nav {
-    position: absolute;
-    top: env(safe-area-inset-top, 0);
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    gap: 28px;
-    align-items: center;
-    height: 68px;
-    border: 0;
-    padding: 0;
-  }
-  nav button {
-    padding: 4px 0;
-    min-height: 44px;
-  }
-  nav [aria-current='page'] {
-    box-shadow: none;
-    text-decoration: underline;
-    text-underline-offset: 7px;
-    text-decoration-thickness: 1px;
-  }
-  nav .add {
-    padding: 4px 22px;
   }
   .head {
     padding-top: 36px;
@@ -1201,4 +1179,37 @@ label.unsure::after {
 }
 #queue:has(> .small:only-child:empty) {
   display: none;
+}
+
+/* On claude.ai the header also holds Share and Comment, so the menu sits in its row rather than over it. */
+claude-header {
+  gap: 24px;
+}
+claude-header button {
+  white-space: nowrap;
+  flex: none;
+}
+@media (min-width: 900px) {
+  nav.bottom {
+    display: none;
+  }
+  nav.top {
+    display: flex;
+    gap: 26px;
+    align-items: center;
+  }
+  nav.top [aria-current='page'] {
+    box-shadow: none;
+    text-decoration: underline;
+    text-underline-offset: 7px;
+    text-decoration-thickness: 1px;
+  }
+  nav.top .add {
+    padding: 4px 22px;
+  }
+}
+@media (max-width: 420px) {
+  claude-header {
+    gap: 12px;
+  }
 }

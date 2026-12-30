@@ -18,6 +18,12 @@
   <body>
     <claude-header>
       <button class="home" data-tab="style">Fitting room</button>
+      <nav class="top" aria-label="Sections">
+        <button data-tab="style" aria-current="page">Style</button>
+        <button data-tab="closet">Closet</button>
+        <button data-tab="looks">Looks</button>
+        <button class="add" data-a="add">Add</button>
+      </nav>
       <button class="bare" data-a="settings" id="hSet">You two</button>
     </claude-header>
 
@@ -78,7 +84,7 @@
       </section>
     </main>
 
-    <nav aria-label="Sections">
+    <nav class="bottom" aria-label="Sections">
       <button data-tab="style" aria-current="page">Style</button>
       <button data-tab="closet">Closet</button>
       <button data-tab="looks">Looks</button>
