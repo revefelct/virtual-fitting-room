@@ -1,100 +1,104 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<title>Fitting room</title>
-<meta name="claude:search" content="Fitting room is a shared wardrobe app for two people. Photograph clothes or their tags to build a closet inventory, then ask what to wear to an event, what goes with a piece, how to match as a couple, or whether you already own something. Opens on a studio film of an oxblood pleated gown and a midnight cape that moves as you scroll, then a quiet black and white closet. Digital closet, outfit planner, AI stylist.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<style>
-@font-face{font-family:Italiana;src:url(italiana.woff2) format("woff2");font-display:block}
-@font-face{font-family:Jost;font-weight:300;src:url(jost300.woff2) format("woff2")}@font-face{font-family:Jost;font-weight:400;src:url(jost400.woff2) format("woff2")}@font-face{font-family:Jost;font-weight:500;src:url(jost500.woff2) format("woff2")}
-/* Neutral ground so nothing tints the clothes. Black, white and one oxblood, taken from the gown. */
-:root{color-scheme:light dark;--bg:light-dark(#f3f3f3,#141414);--card:light-dark(#fff,#1f1f1f);--ink:light-dark(#0c0c0c,#f2f2f2);--dim:light-dark(#5c5c5c,#a9a9a9);--line:light-dark(#d2d2d2,#3a3a3a);--mark:light-dark(#6b1220,#e08a96);--bad:light-dark(#8c1426,#f09aa5)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 Jost,Futura,"Century Gothic",sans-serif;display:flex;flex-direction:column;overflow:hidden}
-h1,h2{font-family:Italiana,Didot,"Bodoni 72",serif;font-weight:400;line-height:1;margin:0;text-wrap:balance}h1{font-size:44px}h2{font-size:34px}h3{font-size:17px;font-weight:500;margin:0}p{margin:0}
-button,input,textarea,select{font:inherit;color:inherit;border-radius:0}button{cursor:pointer;min-height:48px;border:1px solid var(--line);background:none;padding:8px 16px}
-button.go{background:var(--ink);color:var(--bg);border-color:var(--ink);min-height:56px;font-weight:500}button.bare{border:0;padding:4px 0;min-height:44px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}button:disabled{opacity:.45}
-input,textarea,select{width:100%;min-height:48px;border:0;border-bottom:1px solid var(--line);background:none;padding:9px 0;font-size:17px}select{background:var(--bg)}::placeholder{color:var(--dim);opacity:1}
-:focus-visible{outline:2px solid var(--ink);outline-offset:3px}input:not([type=checkbox]):not([type=color]):focus-visible,textarea:focus-visible,select:focus-visible{outline:0;border-bottom-color:var(--ink);box-shadow:0 1px var(--ink)}[hidden]{display:none!important}.dim{color:var(--dim)}.small{font-size:15px}.bad{color:var(--bad)}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.grow{flex:1}b{font-weight:500}
-summary{cursor:pointer;min-height:48px;display:flex;align-items:center;gap:10px;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"";width:9px;height:9px;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(45deg) translateY(-3px);margin-left:auto;flex:none}details[open]>summary::after{transform:rotate(225deg) translateY(-3px)}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
-<style>
-claude-header{display:flex;align-items:center;gap:6px;min-height:52px;padding:4px 20px;--claude-background:transparent;--claude-color:var(--ink)}claude-header button{border:0;padding:4px 8px;min-height:44px}claude-header .home{font:400 23px Italiana,Didot,serif;flex:1;text-align:left;padding-left:0}
-main{flex:1;overflow-y:auto;overscroll-behavior:contain;padding-bottom:40px}.wrap{max-width:1040px;margin:0 auto;padding:0 20px}.view{display:none}.view.on{display:block}
-nav{display:flex;gap:22px;padding:0 20px;border-bottom:1px solid var(--line);flex:none}nav button{border:0;border-bottom:1px solid transparent;margin-bottom:-1px;padding:6px 0;min-height:46px;color:var(--dim)}nav [aria-current=page]{color:var(--ink);border-color:var(--ink)}nav .add{color:var(--ink);margin-left:auto;font-weight:500}
-/* Opening film */
-body.intro{background:#0a0a0a;color:#fff;color-scheme:dark}body.intro nav,body:not(.intro) #hEnter,body.intro #hSet{display:none}body.intro main{padding:0;scroll-snap-type:y proximity;scrollbar-width:none}body.intro main::-webkit-scrollbar{display:none}body.intro claude-header{position:absolute;inset:0 0 auto;z-index:6;--claude-color:#fff}
-body.intro #hEnter{border-bottom:1px solid #fff;min-height:44px;padding:4px 0}body.intro :focus-visible{outline-color:#fff}
-#v-intro{position:relative;height:calc(var(--h,100vh)*4)}#v-intro .stop{position:absolute;left:0;width:1px;height:var(--h,100vh);scroll-snap-align:start}
-#stage{position:sticky;top:0;height:var(--h,100vh);overflow:hidden;background:#111 50% 0/cover}#film,#still{position:absolute;inset:0;width:100%;height:100%}#still{object-fit:cover;object-position:50% 0;opacity:0;transition:opacity .35s}#veil{position:absolute;inset:0;background:linear-gradient(#0a0a0acc 0,#0a0a0a80 26%,#0a0a0a00 52%)}
-.cap4{position:absolute;left:20px;right:20px;top:74px;display:grid;gap:16px;pointer-events:none;will-change:transform,opacity}.cap4 h1{font-size:min(clamp(50px,17vw,150px),9.6vh);line-height:.93}.cap4 h2{font-size:min(clamp(44px,13.6vw,116px),9vh);line-height:.95}.cap4 p{font-size:19px;line-height:1.4;font-weight:300;max-width:22em}.cap4 .go{pointer-events:auto;background:#fff;color:#0a0a0a;border-color:#fff;padding:12px 30px;justify-self:start}
-#level{position:absolute;right:20px;bottom:26px;height:34%;width:1px;background:#ffffff80}#level span{position:absolute;right:12px;transform:translateY(-50%);font-size:14px;font-weight:300;white-space:nowrap;color:#fff;transition:opacity .2s}#level i{position:absolute;right:-4px;width:9px;height:9px;margin-top:-4.5px;background:#fff;border-radius:50%}
-#label{position:absolute;left:20px;bottom:30px;font-size:15px;font-weight:300;line-height:1.5;padding:10px 16px;background:#0a0a0ab0;border-left:1px solid #fff;max-width:60%}
-@media(min-aspect-ratio:21/20){#veil{background:linear-gradient(90deg,#0a0a0ab3,#0a0a0a00 58%)}.cap4{left:max(28px,5vw);right:auto;width:47%;top:19%}.cap4 h1{font-size:clamp(44px,min(7.9vw,14vh),150px)}.cap4 h2{font-size:clamp(40px,min(6.6vw,12.5vh),120px)}#label{left:max(28px,5vw);bottom:44px}#level{right:36px;height:44%;bottom:44px}}
-</style>
-<claude-header><button class="home" data-a="intro" aria-label="Fitting room, replay the opening">Fitting room</button><button data-a="settings" id="hSet">You two</button><button data-a="enter" id="hEnter">Open closet</button></claude-header>
-<nav aria-label="Sections"><button data-tab="style" aria-current="page">Style</button><button data-tab="closet">Closet</button><button data-tab="looks">Looks</button><button class="add" data-a="add">Add clothes</button></nav>
-<main id="main">
-<section class="view" id="v-intro"><i class="stop" style="top:0"></i><i class="stop" style="top:25%"></i><i class="stop" style="top:50%"></i><i class="stop" style="top:75%"></i>
-<div id="stage"><canvas id="film" role="img" aria-label="A pleated oxblood silk gown on a dress form, lit from the left, joined by a midnight wool cape"></canvas><img id="still" alt=""><div id="veil"></div>
-<div class="cap4"><h1>Get dressed from your own closet</h1><p>Photograph what you own. Say where you’re going. Leave in the right thing.</p></div>
-<div class="cap4"><h2>Every piece, known</h2><p>One photo captures color, cloth and cut.</p></div>
-<div class="cap4"><h2>Say where you’re going</h2><p>Complete looks from what you own, each one checked against your photos.</p></div>
-<div class="cap4"><h2>Two people, one picture</h2><p>Matched by a shared mood, never by uniform.</p><button class="go" data-a="enter">Open the closet</button></div>
-<div id="label" aria-hidden="true">Oxblood, measured<br>Pleated silk<br>Black tie</div><div id="level" aria-hidden="true"></div></div></section>
-<style>
-#rail{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}#rail::-webkit-scrollbar{display:none}#rail .hung{flex:0 0 clamp(116px,31vw,170px);border:0;padding:0;min-height:0}#rail .pic{height:clamp(170px,44vw,230px)}
-#rail.none{display:block;height:min(52vw,330px);background:#222 url(poster-wide.webp) 78% 34%/cover}
-.pic{display:block;position:relative;overflow:hidden;background:var(--card)}.pic img{width:100%;height:100%;object-fit:cover;display:block}.pic.whole{background:#e4e4e4}.pic.whole img{object-fit:contain}.pic.mock{background:light-dark(#ececec,#2a2a2a)}.pic.mock u{position:absolute;inset:6%;background:var(--c) center/contain no-repeat var(--m);background-blend-mode:multiply;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}.pic.cloth{background-image:url(cloth-hi.webp),url(cloth.webp);background-size:cover;background-position:center;background-blend-mode:screen,multiply}.pic.cloth.stripe::after,.pic.cloth.dot::after,.pic.cloth.check::after{content:"";position:absolute;inset:0;opacity:.55;mix-blend-mode:normal}.stripe::after{background:repeating-linear-gradient(90deg,var(--c2) 0 2px,transparent 2px 13px)}.check::after{background:repeating-linear-gradient(90deg,var(--c2) 0 5px,transparent 5px 24px),repeating-linear-gradient(var(--c2) 0 5px,transparent 5px 24px)}.dot::after{background:radial-gradient(circle,var(--c2) 22%,transparent 25%) 0 0/13px 13px}
-#hangNote:not(:empty){padding:12px 20px 0;max-width:1040px;margin:auto}.goal{height:1px;background:var(--line);margin-top:10px}.goal i{display:block;height:3px;margin-top:-1px;background:var(--mark);position:relative;top:-1px}
-#ask{display:grid;gap:14px;padding-top:26px}#text{min-height:84px;resize:none;font-size:20px;line-height:1.4;font-weight:300}
-#modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}@media(min-width:640px){#modes{grid-template-columns:repeat(4,minmax(0,1fr))}}#modes button{text-align:left}#modes button,#cats button{border:0;border-bottom:1px solid transparent;padding:6px 0;white-space:nowrap;color:var(--dim);flex:none}#modes [aria-pressed=true],#cats [aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
-.seg{display:flex;border:1px solid var(--line)}.seg button{flex:1;border:0;padding:6px;line-height:1.2;min-height:46px}.seg button+button{border-left:1px solid var(--line)}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
-label.f{display:grid;gap:0;font-size:15px;color:var(--dim)}label.f>*{color:var(--ink)}label.check{display:flex;gap:12px;align-items:center;min-height:52px}label.check input{width:22px;min-height:22px;height:22px;accent-color:var(--ink);flex:none}
-details.opt{border-block:1px solid var(--line)}details.opt>div{display:grid;gap:14px;padding:4px 0 16px}
-.attach{display:flex;gap:14px;align-items:center;padding:0;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);padding-bottom:10px}.attach .pic{width:62px;height:78px;flex:none}
-#work{padding:20px 0;display:grid;gap:12px}#work ol{margin:0;padding:0;list-style:none}#work li.wait{color:var(--dim)}.bar{height:1px;background:var(--line);overflow:hidden;position:relative}.bar::after{content:"";position:absolute;inset:0;width:35%;background:var(--ink);animation:pull 1.8s ease-in-out infinite}@keyframes pull{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
-</style>
-<section class="view on" id="v-style">
-  <div id="rail" aria-label="Your clothes"></div><div id="hangNote" class="small"></div>
-  <div class="wrap"><form id="ask">
-    <h1>What are you dressing for?</h1>
-    <div id="modes" role="group" aria-label="Kind of question"></div>
-    <textarea id="text" aria-label="Your question"></textarea>
-    <div id="attached"></div>
-    <div class="seg" id="who" role="group" aria-label="Who is getting dressed"></div>
-    <details class="opt" id="more-opt"><summary><span id="optSum">Mood, weather, limits</span></summary><div><label class="f"><select id="lens"></select>Point of view</label><label class="f"><input id="where" placeholder="Outdoors, 60°F" autocomplete="off">Weather or place</label><label class="check"><input type="checkbox" id="only">Only use what we own</label></div></details>
-    <button class="go" id="send">Style it</button><button type="button" class="bare" data-a="attach">Add a photo to match</button>
-  </form>
-  <div id="work" hidden></div><div id="out"></div></div>
-</section>
-<style>
-.look{margin-top:44px;border-top:1px solid var(--ink)}.look>.pad{padding:18px 0 0;display:grid;gap:12px}.flagtop{padding:10px 0;font-size:15px;color:var(--mark)}.people{display:grid;gap:24px}@media(min-width:640px){.people.duo{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}}
-.person{display:grid;gap:12px;align-content:start}.board{display:flex;flex-wrap:wrap;gap:2px}
-.piece{flex:1 1 30%;border:0;padding:0;text-align:left;display:flex;flex-direction:column;min-height:0}.piece.big{flex-basis:42%}.piece .pic{height:132px;width:100%}.piece.big .pic{height:236px}.piece .cap{padding:9px 12px 16px 0;font-size:15px;line-height:1.35;display:block;color:var(--dim)}.piece .cap b{display:block;color:var(--ink)}
-#sheet .board .pic{height:150px}#sheet .hero .pic{height:280px}#sheet .hero img{object-fit:contain;background:#e6e6e6}.stage{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:2px;grid-auto-flow:column;background:var(--line);max-width:min(760px,max(300px,calc(100vh - 190px)))}.stage.one{max-width:min(380px,max(200px,calc(50vh - 95px)))}.stage figure{margin:0;position:relative;background:var(--bg)}.stage canvas{width:100%;height:auto;aspect-ratio:1/2;display:block;background:#d3d3d3}.stage figcaption{position:absolute;left:0;top:0;padding:8px 12px;color:#111;font-size:15px}.stage button{border:0;width:100%;min-height:46px;padding:6px 0;text-align:left;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
-@media(min-width:800px){.look{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:28px;align-items:start}.look>.flagtop{grid-column:1/-1}.look>.stage{grid-column:1;grid-row:2/span 3;width:100vw;position:sticky;top:0}.look>:not(.flagtop):not(.stage){grid-column:2}}@media(min-width:800px) and (max-width:1100px){.look .people.duo{grid-template-columns:minmax(0,1fr)}}
-#body{position:relative;touch-action:none;max-width:380px;margin:auto;width:100%;aspect-ratio:1/2;background:#d3d3d3}#body canvas{width:100%;height:100%;display:block}#body i{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;display:grid;place-items:center;cursor:grab}#body i::before{content:"";width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #0c0c0c}#body i:focus-visible::before{background:#6b1220}
-@media(min-width:600px) and (max-width:1000px){.look .people.duo .piece .pic{height:110px}.look .people.duo .piece.big .pic{height:170px}}
-.need .pic{opacity:.45}.need .cap{color:var(--mark)}
-.scale{position:relative;height:42px;margin:4px 6px 0;font-size:14px;color:var(--dim)}.scale::before{content:"";position:absolute;left:0;right:0;top:8px;height:1px;background:var(--line)}.scale u{position:absolute;top:7px;height:3px;background:var(--ink)}.scale i{position:absolute;top:3px;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:var(--mark)}.scale span{position:absolute;top:18px;transform:translateX(-50%);white-space:nowrap}.scale span:first-of-type{transform:none}.scale span:last-of-type{transform:translateX(-100%)}
-.pair{display:flex;gap:12px;align-items:center;font-size:16px;padding:7px 0}.pair i{width:26px;height:34px;flex:none}.pair i+i{margin-left:-12px}ul.warn{margin:0;padding:0;list-style:none;color:var(--bad)}.fit{border-block:1px solid var(--line)}
-.shop{border-top:1px solid var(--line);padding-top:12px}a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,46%),1fr));gap:20px 2px;margin-top:20px}.tile{padding:0;border:0;text-align:left;display:flex;flex-direction:column}.tile .pic{width:100%;aspect-ratio:3/4}.tile .cap{padding:8px 10px 0 0;font-size:15px;line-height:1.3;display:block}.flag{position:absolute;left:0;bottom:0;background:var(--ink);color:var(--bg);font-size:14px;padding:3px 10px;z-index:1}.out .pic{opacity:.45}
-.scroll{display:flex;gap:20px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px}.head{display:grid;gap:14px;padding-top:26px}.empty{padding:26px 0;display:grid;gap:14px;max-width:32em}.stack{display:grid;gap:12px}
-</style>
-<section class="view" id="v-closet"><div class="wrap"><div class="head"><h1 id="closetTitle">Closet</h1><div id="queue"></div><input id="q" type="search" placeholder="Search color, brand, fabric" aria-label="Search the closet"><div class="seg" id="cOwner" role="group" aria-label="Whose closet"></div><div class="scroll" id="cats"></div></div><div id="grid"></div></div></section>
-<section class="view" id="v-looks"><div class="wrap"><div class="head"><h1>Saved looks</h1></div><div id="saved"></div></div></section>
-</main>
-<style>
-dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:100%;max-width:100%;height:100%;max-height:100%;margin:0;overflow:auto;overscroll-behavior:contain}dialog::backdrop{background:#000a}@media(min-width:700px){dialog{width:620px;height:auto;max-height:92%;margin:auto}}
-.sheet{padding:20px;padding-bottom:max(24px,env(safe-area-inset-bottom,0px));display:grid;gap:18px}.sheet header{display:flex;gap:10px;align-items:start}.sheet header h2{flex:1;padding-top:6px}.sheet header button{border:0;padding:4px 0}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-#shot{position:relative;background:#808080;touch-action:manipulation}#shot canvas{display:block;width:100%;max-height:46vh;object-fit:contain;cursor:crosshair}.sw{display:flex;gap:14px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}.sw[data-on]{border-color:var(--ink)}.sw>i{width:40px;height:48px;flex:none;border:1px solid var(--line)}.sw button{min-height:44px;border:0;padding:4px 6px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
-label.unsure>:first-child{border-color:var(--mark)}label.unsure::after{content:"Please check";color:var(--mark)}.dock{position:sticky;bottom:0;background:var(--bg);padding:12px 0;display:flex;gap:10px;z-index:2}.dock button{flex:1;min-height:56px}.group{border-top:1px solid var(--line)}.group>div{padding-bottom:12px}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;max-width:calc(100% - 40px);z-index:9;width:max-content}
-</style>
-<dialog id="sheet"></dialog><div id="toast" role="status" hidden></div>
-<input type="file" id="fCam" accept="image/*" capture="environment" hidden><input type="file" id="fMany" accept="image/*" multiple hidden><input type="file" id="fTag" accept="image/*" capture="environment" hidden><input type="file" id="fAsk" accept="image/*" hidden><input type="file" id="fItem" accept="image/*" hidden><input type="file" id="fMe" accept="image/*" hidden>
-<script src="platform.js"></script><script src="engine.js"></script><script src="stylist.js"></script><script src="fit.js"></script><script src="intro.js"></script><script src="app.js"></script>
-</body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Fitting room</title>
+    <meta
+      name="description"
+      content="A shared closet for two. Photograph what you own, say where you are going, and get dressed from it."
+    />
+    <meta
+      name="claude:search"
+      content="Fitting room is a shared wardrobe app for two people. Photograph clothes or their tags to build a closet inventory, then ask what to wear to an event, what goes with a piece, how to match as a couple, or whether you already own something. Looks appear as his and hers boards laid out head to toe, with plain photo placeholders until a real photo is added. Digital closet, outfit planner, AI stylist."
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <claude-header>
+      <button class="home" data-tab="style">Fitting room</button>
+      <button class="bare" data-a="settings" id="hSet">You two</button>
+    </claude-header>
+
+    <main id="main">
+      <div id="banner" hidden></div>
+
+      <section class="view on" id="v-style">
+        <div class="wrap">
+          <div id="gate" hidden></div>
+          <form id="ask" hidden>
+            <h1 id="askTitle">Where are you going?</h1>
+            <div class="seg" id="who" role="group" aria-label="Who is getting dressed"></div>
+            <div class="composer">
+              <textarea id="text" rows="3" aria-label="What are you dressing for?"></textarea>
+              <div id="attached"></div>
+              <div class="tools">
+                <button type="button" class="bare" data-a="attach">Add a photo</button
+                ><button class="go" id="send">Style it</button>
+              </div>
+            </div>
+            <p id="hint" class="small dim" role="status"></p>
+            <details class="opt" id="more-opt">
+              <summary><span id="optSum">Mood, weather, limits</span></summary>
+              <div class="stack">
+                <label class="f">Point of view<select id="lens"></select></label>
+                <label class="f">Weather or place<input id="where" placeholder="Outdoors, 60°F" autocomplete="off" /></label>
+                <label class="f">Kind of question<select id="kind"></select></label>
+                <label class="check"><input type="checkbox" id="only" />Only use what we own</label>
+              </div>
+            </details>
+          </form>
+          <div id="work" hidden></div>
+          <div id="out"></div>
+          <div id="start"></div>
+        </div>
+      </section>
+
+      <section class="view" id="v-closet">
+        <div class="wrap">
+          <div class="head">
+            <h1 id="closetTitle">Closet</h1>
+            <div id="queue"></div>
+            <div id="closetTools" class="stack">
+              <input id="q" type="search" placeholder="Search color, brand, fabric" aria-label="Search the closet" />
+              <div class="seg" id="cOwner" role="group" aria-label="Whose closet"></div>
+              <div class="scroll" id="cats" role="group" aria-label="Kind of clothes"></div>
+            </div>
+          </div>
+          <div id="grid"></div>
+        </div>
+      </section>
+
+      <section class="view" id="v-looks">
+        <div class="wrap">
+          <div class="head"><h1>Saved looks</h1></div>
+          <div id="saved"></div>
+        </div>
+      </section>
+    </main>
+
+    <nav aria-label="Sections">
+      <button data-tab="style" aria-current="page">Style</button>
+      <button data-tab="closet">Closet</button>
+      <button data-tab="looks">Looks</button>
+      <button class="add" data-a="add">Add</button>
+    </nav>
+
+    <dialog id="sheet"></dialog>
+    <div id="toast" role="status" hidden></div>
+
+    <input type="file" id="fCam" accept="image/*" capture="environment" hidden />
+    <input type="file" id="fMany" accept="image/*" multiple hidden />
+    <input type="file" id="fTag" accept="image/*" capture="environment" hidden />
+    <input type="file" id="fAsk" accept="image/*" hidden />
+    <input type="file" id="fItem" accept="image/*" hidden />
+    <input type="file" id="fMe" accept="image/*" hidden />
+
+    <script src="platform.js"></script>
+    <script src="engine.js"></script>
+    <script src="stylist.js"></script>
+    <script src="fit.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

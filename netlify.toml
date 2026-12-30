@@ -18,6 +18,6 @@
     Content-Security-Policy = "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/@zxing/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' blob:; frame-ancestors 'self'"
 
 [[headers]]
-  for = "/*.webp"
+  for = "/*.woff2"
   [headers.values]
     Cache-Control = "public, max-age=604800"

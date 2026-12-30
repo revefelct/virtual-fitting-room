@@ -1,13 +1,15 @@
 # Virtual fitting room
 
-A shared closet for two. Photograph your clothes, ask what to wear, and see complete looks side by side on a mannequin or on your own photo.
+A shared closet for two. Photograph your clothes, ask what to wear, and see complete looks side by side, his and hers.
 
 **What it does**
 
 - **Logs clothes** from a photo, a tag or a barcode. Colors are measured from the pixels and can be corrected for the light in the room.
 - **Styles from what you own**: an event, what goes with a piece, his and hers, or "do I own this?"
 - **Checks every outfit** with fixed rules (`public/engine.js`): complete outfit, dress level, near-miss colors (CIEDE2000), clashing patterns, pieces in the wash.
-- **Dresses you**: `public/fit.js` lays the real garment photos over a mannequin or your own full-length photo, matched at shoulders, waist, hips, knees and ankles. It is a preview of the outfit, not of the exact fit.
+- **Never fakes a picture**: a piece without a photo shows a plain placeholder with its measured color. Add the photo whenever you like; details you typed or checked stay as they are.
+- **Shows looks as boards**: frames laid out head to toe at one shared height, so two outfits read together on a phone, a folding phone or a desktop.
+- **On you** (optional): `public/fit.js` lays your real garment photos over your own full-length photo, matched at shoulders, waist, hips, knees and ankles. It is a preview of the outfit, not of the exact fit.
 
 ## Run it on Netlify
 
@@ -31,4 +33,5 @@ Closet data and garment photos are stored in Netlify Blobs behind the household 
 - `public/` the site: plain HTML, CSS and JavaScript, no build step
 - `netlify/functions/` storage, sign-in and the background call to Claude
 - `test/` color math, outfit rules, access and budget tests: `npm install && npm test`
-- `tools/` the Blender scripts that made the garments, mannequins and opening film
+
+Fonts: Bodoni Moda and Instrument Sans, both under the SIL Open Font License.
